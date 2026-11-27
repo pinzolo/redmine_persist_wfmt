@@ -7,7 +7,7 @@ module Pwfmt
       end
 
       def markdown_selected?(select_box_id)
-        select_box_selected?(select_box_id, 'markdown')
+        select_box_selected?(select_box_id, markdown_format)
       end
 
       def textile_selected?(select_box_id)
@@ -23,7 +23,7 @@ module Pwfmt
       end
 
       def select_markdown(select_box_id)
-        select_format(select_box_id, 'markdown')
+        select_format(select_box_id, markdown_format)
       end
 
       def html_include?(id, html)
@@ -31,7 +31,7 @@ module Pwfmt
       end
 
       def markdown_include?(id)
-        html_include?(id, html_for('markdown'))
+        html_include?(id, html_for(markdown_format))
       end
 
       def textile_include?(id)
@@ -42,13 +42,22 @@ module Pwfmt
         sleep(2)
       end
 
+      # wait until the response replaces the page.
+      def submit_form(form, button = 'input[name=commit]')
+        execute_script('window.pwfmtSubmitted = true')
+        find("#{form} #{button}").click
+        Timeout.timeout(Capybara.default_max_wait_time) do
+          sleep(0.1) while evaluate_script('window.pwfmtSubmitted === true')
+        end
+      end
+
       def sign_in_as_test_user
         create_test_user
 
         visit signin_path
         find_by_id('username').set('test')
         find_by_id('password').set('foobarbaztest')
-        find('input[name=login]').click
+        submit_form('#login-form', 'input[name=login]')
       end
 
       def save_document_as(format)
@@ -56,7 +65,7 @@ module Pwfmt
         select_format('pwfmt-select-document_description', format)
         find_by_id('document_title').set('test')
         find_by_id('document_description').set(text_for(format))
-        find('#new_document input[name=commit]').click
+        submit_form('#new_document')
       end
 
       def save_news_as(format)
@@ -64,7 +73,7 @@ module Pwfmt
         select_format('pwfmt-select-news_description', format)
         find_by_id('news_title').set('test')
         find_by_id('news_description').set(text_for(format))
-        find('#news-form input[name=commit]').click
+        submit_form('#news-form')
       end
 
       def save_news_comment_as(format)
@@ -72,7 +81,7 @@ module Pwfmt
         find('a', text: 'Add a comment').click
         select_format('pwfmt-select-comment_comments', format)
         find_by_id('comment_comments').set(text_for(format))
-        find('#add_comment_form input[name=commit]').click
+        submit_form('#add_comment_form')
       end
 
       def save_project_as(format)
@@ -82,7 +91,7 @@ module Pwfmt
         find_by_id('project_name').set(prj_id)
         find_by_id('project_description').set(text_for(format))
         find_by_id('project_identifier').set(prj_id)
-        find('#new_project input[name=commit]').click
+        submit_form('#new_project')
       end
 
       def save_message_as(format)
@@ -90,14 +99,14 @@ module Pwfmt
         find_by_id('message_subject').set('test')
         find_by_id('message_content').set(text_for(format))
         select_format('pwfmt-select-message_content', format)
-        find('#message-form input[name=commit]').click
+        submit_form('#message-form')
       end
 
       def save_wiki_page_as(format)
         visit "projects/#{project_id}/wiki"
         find_by_id('content_text').set(text_for(format))
         select_format('pwfmt-select-content_text', format)
-        find('#wiki_form input[name=commit]').click
+        submit_form('#wiki_form')
       end
 
       def save_issue_as(format)
@@ -105,14 +114,14 @@ module Pwfmt
         find_by_id('issue_subject').set('test')
         find_by_id('issue_description').set(text_for(format))
         select_format('pwfmt-select-issue_description', format)
-        find('#issue-form input[name=commit]').click
+        submit_form('#issue-form')
       end
 
       def save_journal_as(format)
         visit edit_issue_path(Issue.first)
         find_by_id('issue_notes').set(text_for(format))
         select_format('pwfmt-select-issue_notes', format)
-        find('#issue-form input[name=commit]').click
+        submit_form('#issue-form')
       end
     end
   end

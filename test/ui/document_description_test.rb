@@ -15,7 +15,7 @@ class DocumentDescriptionTest < Pwfmt::Testing::SystemTestCase
   end
 
   test 'markdown initially selected when format setting is markdown' do
-    Setting.text_formatting = 'markdown'
+    Setting.text_formatting = markdown_format
     visit new_project_document_path(project_id: project_id)
     assert markdown_selected?('pwfmt-select-document_description')
   end
@@ -28,7 +28,7 @@ class DocumentDescriptionTest < Pwfmt::Testing::SystemTestCase
   end
 
   test 'markdown initially selected in index page when format setting is markdown' do
-    Setting.text_formatting = 'markdown'
+    Setting.text_formatting = markdown_format
     visit project_documents_path(project_id: project_id)
     find('a.icon-add').click
     assert markdown_selected?('pwfmt-select-document_description')
@@ -41,21 +41,21 @@ class DocumentDescriptionTest < Pwfmt::Testing::SystemTestCase
   end
 
   test 'view as markdown in show page when document is saved as markdown' do
-    save_document_as('markdown')
+    save_document_as(markdown_format)
     visit document_path(Document.first)
     assert markdown_include?('content')
   end
 
   test 'view as own format in index page when documents are saved with different format' do
     save_document_as('textile')
-    save_document_as('markdown')
+    save_document_as(markdown_format)
     visit project_documents_path(project_id: project_id)
     assert textile_include?('content')
     assert markdown_include?('content')
   end
 
   test 'textile selected when editing document saved as textile' do
-    Setting.text_formatting = 'markdown'
+    Setting.text_formatting = markdown_format
     save_document_as('textile')
     visit edit_document_path(Document.first)
     assert textile_selected?('pwfmt-select-document_description')
@@ -63,7 +63,7 @@ class DocumentDescriptionTest < Pwfmt::Testing::SystemTestCase
 
   test 'markdown selected when editing document saved as markdown' do
     Setting.text_formatting = 'textile'
-    save_document_as('markdown')
+    save_document_as(markdown_format)
     visit edit_document_path(Document.first)
     assert markdown_selected?('pwfmt-select-document_description')
   end
@@ -75,19 +75,19 @@ class DocumentDescriptionTest < Pwfmt::Testing::SystemTestCase
     visit edit_document_path(doc)
     select_markdown('pwfmt-select-document_description')
     find_by_id('document_description').set(markdown_text)
-    find("#edit_document_#{doc.id} input[name=commit]").click
+    submit_form("#edit_document_#{doc.id}")
     visit document_path(doc)
     assert markdown_include?('content')
   end
 
   test 'update format to textile from markdown' do
-    Setting.text_formatting = 'markdown'
-    save_document_as('markdown')
+    Setting.text_formatting = markdown_format
+    save_document_as(markdown_format)
     doc = Document.first
     visit edit_document_path(doc)
     select_textile('pwfmt-select-document_description')
     find_by_id('document_description').set(textile_text)
-    find("#edit_document_#{doc.id} input[name=commit]").click
+    submit_form("#edit_document_#{doc.id}")
     visit document_path(doc)
     assert textile_include?('content')
   end

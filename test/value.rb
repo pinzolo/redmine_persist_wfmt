@@ -10,8 +10,12 @@ module Pwfmt
         '*This is textile text.*'
       end
 
+      def markdown_format
+        Redmine::WikiFormatting.format_names.include?('markdown') ? 'markdown' : 'common_mark'
+      end
+
       def text_for(format)
-        format == 'markdown' ? markdown_text : textile_text
+        format == 'textile' ? textile_text : markdown_text
       end
 
       def markdown_html
@@ -23,7 +27,7 @@ module Pwfmt
       end
 
       def html_for(format)
-        format == 'markdown' ? markdown_html : textile_html
+        format == 'textile' ? textile_html : markdown_html
       end
 
       def project_id

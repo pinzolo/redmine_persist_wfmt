@@ -50,7 +50,7 @@ class ToolbarTest < Pwfmt::Testing::SystemTestCase
     Setting.text_formatting = 'textile'
     visit new_project_path
     textarea = find_by_id('project_description')
-    [['textile', TEXTILE_DATA], ['markdown', MARKDOWN_DATA]].each do |format, dataset|
+    [['textile', TEXTILE_DATA], [markdown_format, MARKDOWN_DATA]].each do |format, dataset|
       select_format('pwfmt-select-project_description', format)
       dataset.each do |data|
         textarea.set(data[:before])

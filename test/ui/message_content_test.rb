@@ -16,7 +16,7 @@ class MessageContentTest < Pwfmt::Testing::SystemTestCase
   end
 
   test 'markdown initially selected when format setting is markdown' do
-    Setting.text_formatting = 'markdown'
+    Setting.text_formatting = markdown_format
     visit new_board_message_path(Board.first)
     assert markdown_selected?('pwfmt-select-message_content')
   end
@@ -29,7 +29,7 @@ class MessageContentTest < Pwfmt::Testing::SystemTestCase
   end
 
   test 'markdown initially selected in index page when format setting is markdown' do
-    Setting.text_formatting = 'markdown'
+    Setting.text_formatting = markdown_format
     visit project_board_path(Board.first, project_id: project_id)
     find('a.icon-add').click
     assert markdown_selected?('pwfmt-select-message_content')
@@ -42,13 +42,13 @@ class MessageContentTest < Pwfmt::Testing::SystemTestCase
   end
 
   test 'view as markdown in show page when message is saved as markdown' do
-    save_message_as('markdown')
+    save_message_as(markdown_format)
     visit board_message_path(Board.first, Message.first)
     assert markdown_include?('content')
   end
 
   test 'textile selected when editing message saved as textile' do
-    Setting.text_formatting = 'markdown'
+    Setting.text_formatting = markdown_format
     save_message_as('textile')
     visit "boards/#{Board.first.id}/topics/#{Message.first.id}/edit"
     assert textile_selected?('pwfmt-select-message_content')
@@ -56,7 +56,7 @@ class MessageContentTest < Pwfmt::Testing::SystemTestCase
 
   test 'markdown selected when editing message saved as markdown' do
     Setting.text_formatting = 'textile'
-    save_message_as('markdown')
+    save_message_as(markdown_format)
     visit "boards/#{Board.first.id}/topics/#{Message.first.id}/edit"
     assert markdown_selected?('pwfmt-select-message_content')
   end
@@ -68,19 +68,19 @@ class MessageContentTest < Pwfmt::Testing::SystemTestCase
     visit "boards/#{Board.first.id}/topics/#{msg.id}/edit"
     select_markdown('pwfmt-select-message_content')
     find_by_id('message_content').set(markdown_text)
-    find('#message-form input[name=commit]').click
+    submit_form('#message-form')
     visit board_message_path(Board.first, msg)
     assert markdown_include?('content')
   end
 
   test 'update format to textile from markdown' do
-    Setting.text_formatting = 'markdown'
-    save_message_as('markdown')
+    Setting.text_formatting = markdown_format
+    save_message_as(markdown_format)
     msg = Message.first
     visit "boards/#{Board.first.id}/topics/#{msg.id}/edit"
     select_textile('pwfmt-select-message_content')
     find_by_id('message_content').set(textile_text)
-    find('#message-form input[name=commit]').click
+    submit_form('#message-form')
     visit board_message_path(Board.first, msg)
     assert textile_include?('content')
   end

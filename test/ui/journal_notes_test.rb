@@ -17,7 +17,7 @@ class JournalNotesTest < Pwfmt::Testing::SystemTestCase
   end
 
   test 'markdown initially selected when format setting is markdown' do
-    Setting.text_formatting = 'markdown'
+    Setting.text_formatting = markdown_format
     visit issue_path(Issue.first)
     find('a.icon-edit[accesskey=e]').click
     assert markdown_selected?('pwfmt-select-issue_notes')
@@ -25,14 +25,14 @@ class JournalNotesTest < Pwfmt::Testing::SystemTestCase
 
   test 'view as own format in issue show page when journals are saved with different format' do
     save_journal_as('textile')
-    save_journal_as('markdown')
+    save_journal_as(markdown_format)
     visit issue_path(Issue.first)
-    assert textile_include?("journal-#{Journal.order(:created_on).first.id}-notes")
-    assert markdown_include?("journal-#{Journal.order(:created_on).last.id}-notes")
+    assert textile_include?("journal-#{Journal.order(:id).first.id}-notes")
+    assert markdown_include?("journal-#{Journal.order(:id).last.id}-notes")
   end
 
   test 'textile selected when editing journal saved as textile' do
-    Setting.text_formatting = 'markdown'
+    Setting.text_formatting = markdown_format
     save_journal_as('textile')
     visit issue_path(Issue.first)
     journal = Journal.first
@@ -42,7 +42,7 @@ class JournalNotesTest < Pwfmt::Testing::SystemTestCase
 
   test 'markdown selected when editing journal saved as markdown' do
     Setting.text_formatting = 'textile'
-    save_journal_as('markdown')
+    save_journal_as(markdown_format)
     visit issue_path(Issue.first)
     journal = Journal.first
     find("#change-#{journal.id} a.icon-edit").click
@@ -62,8 +62,8 @@ class JournalNotesTest < Pwfmt::Testing::SystemTestCase
   end
 
   test 'update format to textile from markdown' do
-    Setting.text_formatting = 'markdown'
-    save_journal_as('markdown')
+    Setting.text_formatting = markdown_format
+    save_journal_as(markdown_format)
     journal = Journal.first
     visit issue_path(Issue.first)
     find("#change-#{journal.id} a.icon-edit").click
