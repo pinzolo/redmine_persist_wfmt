@@ -15,9 +15,7 @@ module Pwfmt
       # tests create their own data from default data, which cannot be loaded over fixtures.
       self.fixture_table_names = []
 
-      setup do
-        page.current_window.resize_to(1440, 900)
-      end
+      driven_by :selenium, using: :headless_chrome, screen_size: [1440, 900]
     end
   end
 end
