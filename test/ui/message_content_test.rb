@@ -47,6 +47,19 @@ class MessageContentTest < Pwfmt::Testing::SystemTestCase
     assert markdown_include?('content')
   end
 
+  test 'view as own format in show page when reply is saved with different format' do
+    Setting.text_formatting = 'textile'
+    save_message_as('textile')
+    visit board_message_path(Board.first, Message.first)
+    execute_script("$('#reply').show();")
+    select_markdown('pwfmt-select-message_content')
+    find_by_id('message_content').set(markdown_text)
+    submit_form('#message-form')
+    visit board_message_path(Board.first, Message.first)
+    assert textile_include?('content')
+    assert markdown_include?('content')
+  end
+
   test 'textile selected when editing message saved as textile' do
     Setting.text_formatting = markdown_format
     save_message_as('textile')

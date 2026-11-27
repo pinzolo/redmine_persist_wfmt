@@ -72,6 +72,20 @@ class WikiContentTest < Pwfmt::Testing::SystemTestCase
     assert textile_include?('content')
   end
 
+  test 'view old version as its own format after format is updated' do
+    Setting.text_formatting = 'textile'
+    save_wiki_page_as('textile')
+    visit "projects/#{project_id}/wiki"
+    find('#content > .contextual a.icon-edit').click
+    select_markdown('pwfmt-select-content_text')
+    find_by_id('content_text').set(markdown_text)
+    submit_form('#wiki_form')
+    visit "projects/#{project_id}/wiki/Wiki/1"
+    assert textile_include?('content')
+    visit "projects/#{project_id}/wiki/Wiki/2"
+    assert markdown_include?('content')
+  end
+
   test 'preview by selected format' do
     visit "projects/#{project_id}/wiki"
     select_markdown('pwfmt-select-content_text')

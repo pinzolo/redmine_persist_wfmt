@@ -15,5 +15,5 @@ module Pwfmt
   end
 end
 
-require 'wiki_content'
-WikiContent::Version.__send__(:include, Pwfmt::Patches::Model::WikiContentVersionPatch) if defined?(WikiContent::Version)
+require 'wiki_content_version'
+WikiContentVersion.__send__(:include, Pwfmt::Patches::Model::WikiContentVersionPatch)
