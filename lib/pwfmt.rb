@@ -8,6 +8,7 @@ require_relative 'pwfmt/patches/ext/wiki_formatting_patch'
 require_relative 'pwfmt/patches/helper/application_helper_patch'
 require_relative 'pwfmt/patches/helper/textile_helper_patch'
 require_relative 'pwfmt/patches/helper/markdown_helper_patch'
+require_relative 'pwfmt/patches/helper/common_mark_helper_patch'
 
 require_relative 'pwfmt/patches/controller/application_controller_patch'
 require_relative 'pwfmt/patches/controller/documents_controller_patch'

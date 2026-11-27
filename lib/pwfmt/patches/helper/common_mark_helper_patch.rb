@@ -26,4 +26,6 @@ module Pwfmt
   end
 end
 
-Redmine::WikiFormatting::CommonMark::Helper.prepend(Pwfmt::Patches::Helper::CommonMarkHelperPatch)
+if defined?(Redmine::WikiFormatting::CommonMark)
+  Redmine::WikiFormatting::CommonMark::Helper.prepend(Pwfmt::Patches::Helper::CommonMarkHelperPatch)
+end

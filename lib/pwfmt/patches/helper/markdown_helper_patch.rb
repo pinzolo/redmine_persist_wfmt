@@ -26,4 +26,6 @@ module Pwfmt
   end
 end
 
-Redmine::WikiFormatting::Markdown::Helper.prepend(Pwfmt::Patches::Helper::MarkdownHelperPatch)
+if defined?(Redmine::WikiFormatting::Markdown)
+  Redmine::WikiFormatting::Markdown::Helper.prepend(Pwfmt::Patches::Helper::MarkdownHelperPatch)
+end
