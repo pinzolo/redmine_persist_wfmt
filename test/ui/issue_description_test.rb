@@ -74,6 +74,23 @@ class IssueDescriptionTest < Pwfmt::Testing::SystemTestCase
     assert textile_include?('content')
   end
 
+  test 'view as successor format in show page when saved format is removed from Redmine' do
+    Setting.text_formatting = 'textile'
+    save_issue_as(markdown_format)
+    PwfmtFormat.where(field: 'issue_description').update_all(format: 'markdown')
+    visit issue_path(Issue.first)
+    assert markdown_include?('content')
+  end
+
+  test 'successor format selected when editing issue saved as format removed from Redmine' do
+    Setting.text_formatting = 'textile'
+    save_issue_as(markdown_format)
+    PwfmtFormat.where(field: 'issue_description').update_all(format: 'markdown')
+    visit edit_issue_path(Issue.first)
+    find('#issue-form .icon-edit').click
+    assert markdown_selected?('pwfmt-select-issue_description')
+  end
+
   test 'preview by selected format' do
     visit new_project_issue_path(project_id: project_id)
     select_markdown('pwfmt-select-issue_description')
