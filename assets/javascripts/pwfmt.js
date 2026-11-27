@@ -1,5 +1,6 @@
 if (window.pwfmt == null) {
   window.pwfmt = {
+    toolbarElements: {},
     insertFormatHidden: function(doc, fieldId, format) {
       var hiddenId = 'pwfmt-format-' + fieldId;
       if (doc.getElementById(hiddenId) != null) {
@@ -14,7 +15,7 @@ if (window.pwfmt == null) {
       hidden.value = format;
       field.parentNode.appendChild(hidden);
     },
-    insertFormatSelector: function(doc, fieldId, format, formats, toolbar) {
+    insertFormatSelector: function(doc, fieldId, format, formats, toolbar, helpLinks) {
       var selectorId = 'pwfmt-select-' + fieldId;
       if (doc.getElementById(selectorId) != null) {
         return;
@@ -34,46 +35,46 @@ if (window.pwfmt == null) {
       select.addEventListener(
         'change',
         function() {
+          var selected = this.options[this.selectedIndex].value;
+          pwfmt.switchFormat(toolbar, selected);
+          this.focus();
           var hidden = doc.getElementById('pwfmt-format-' + fieldId);
           if (hidden == null) {
             return;
           }
-          hidden.value = this.options[this.selectedIndex].value;
+          hidden.value = selected;
         },
         false
       );
       toolbar.formatSelector = select;
-      toolbar.toolbar.append(select);
+      toolbar.pwfmtHelpLinks = helpLinks || {};
+      toolbar.pwfmtPreviewUrl = toolbar.previewTab.firstChild.getAttribute('data-url');
+      pwfmt.switchFormat(toolbar, select.value);
     },
-    isMarkdownSelected: function(toolbar) {
-      var idx = toolbar.formatSelector.selectedIndex;
-      const markdownFormats = ['markdown', 'common_mark']
-      return markdownFormats.includes(toolbar.formatSelector.options[idx].value);
+    storeToolbarElements: function(format) {
+      pwfmt.toolbarElements[format] = jsToolBar.prototype.elements;
+      jsToolBar.prototype.elements = {};
+    },
+    restoreToolbarElements: function(format) {
+      jsToolBar.prototype.elements = pwfmt.toolbarElements[format];
+    },
+    switchFormat: function(toolbar, format) {
+      if (pwfmt.toolbarElements[format] != null) {
+        toolbar.elements = pwfmt.toolbarElements[format];
+        // shortcuts are shared by all toolbars and never cleared by jsToolBar.
+        toolbar.shortcuts = {};
+        toolbar.draw();
+      }
+      toolbar.toolbar.append(toolbar.formatSelector);
+      if (toolbar.pwfmtHelpLinks[format] != null) {
+        toolbar.setHelpLink(toolbar.pwfmtHelpLinks[format]);
+      }
+
+      var url = toolbar.pwfmtPreviewUrl;
+      url += (url.indexOf('?') < 0 ? '?' : '&') + 'pwfmt_format=' + encodeURIComponent(format);
+      toolbar.setPreviewUrl(url);
+      // jQuery caches data-url once the preview tab is clicked.
+      $(toolbar.previewTab.firstChild).data('url', url);
     }
   };
 }
-
-$(document).ready(function() {
-  $('#content').off('click', 'div.jstTabs a.tab-preview');
-  $('#content').on('click', 'div.jstTabs a.tab-preview', function(event) {
-    var tab = $(event.target);
-
-    var url = tab.data('url');
-    var form = tab.parents('form');
-    var jstBlock = tab.parents('.jstBlock');
-
-    var element = encodeURIComponent(jstBlock.find('.wiki-edit').val());
-    var attachments = form.find('.attachments_fields input').serialize();
-
-    var format = jstBlock.find('.pwfmt-select').val();
-
-    $.ajax({
-      url: url,
-      type: 'post',
-      data: 'pwfmt_format=' + format + '&text=' + element + '&' + attachments,
-      success: function(data) {
-        jstBlock.find('.wiki-preview').html(data);
-      }
-    });
-  });
-});
