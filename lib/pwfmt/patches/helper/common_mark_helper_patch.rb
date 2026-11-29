@@ -17,7 +17,7 @@ module Pwfmt
           return if @pwfmt_heads_for_wiki_formatter_included
 
           content_for :header_tags do
-            javascript_include_tag('toolbar', plugin: 'redmine_persist_wfmt')
+            pwfmt_toolbar_scripts('common_mark')
           end
           @pwfmt_heads_for_wiki_formatter_included = true
         end
@@ -26,4 +26,6 @@ module Pwfmt
   end
 end
 
-Redmine::WikiFormatting::CommonMark::Helper.prepend(Pwfmt::Patches::Helper::CommonMarkHelperPatch)
+if defined?(Redmine::WikiFormatting::CommonMark)
+  Redmine::WikiFormatting::CommonMark::Helper.prepend(Pwfmt::Patches::Helper::CommonMarkHelperPatch)
+end

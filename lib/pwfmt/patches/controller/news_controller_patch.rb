@@ -20,7 +20,7 @@ module Pwfmt
           return unless @news.respond_to?(:load_wiki_format!)
 
           @news.load_wiki_format!
-          @news.comments.each(&:load_wiki_format!)
+          (@comments || @news.comments).each(&:load_wiki_format!)
         end
 
         # load wiki format of journals from database

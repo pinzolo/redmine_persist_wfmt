@@ -18,7 +18,7 @@ module Pwfmt
   end
 end
 
-Rails.configuration.to_prepare do
+Rails.configuration.after_initialize do
   require 'setting'
   Setting.__send__(:include, Pwfmt::Patches::Model::SettingPatch)
 end

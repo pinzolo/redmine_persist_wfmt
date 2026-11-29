@@ -15,7 +15,7 @@ class NewsDescriptionTest < Pwfmt::Testing::SystemTestCase
   end
 
   test 'markdown initially selected in edit page when format setting is markdown' do
-    Setting.text_formatting = 'markdown'
+    Setting.text_formatting = markdown_format
     visit new_project_news_path(project_id: project_id)
     assert markdown_selected?('pwfmt-select-news_description')
   end
@@ -28,7 +28,7 @@ class NewsDescriptionTest < Pwfmt::Testing::SystemTestCase
   end
 
   test 'markdown initially selected in index page when format setting is markdown' do
-    Setting.text_formatting = 'markdown'
+    Setting.text_formatting = markdown_format
     visit project_news_index_path(project_id: project_id)
     find('a.icon-add').click
     assert markdown_selected?('pwfmt-select-news_description')
@@ -41,21 +41,21 @@ class NewsDescriptionTest < Pwfmt::Testing::SystemTestCase
   end
 
   test 'view as markdown in show page when news is saved as markdown' do
-    save_news_as('markdown')
+    save_news_as(markdown_format)
     visit news_path(News.first)
     assert markdown_include?('content')
   end
 
   test 'view as own format in index page when news are saved with different format' do
     save_news_as('textile')
-    save_news_as('markdown')
+    save_news_as(markdown_format)
     visit project_news_index_path(project_id: project_id)
     assert textile_include?('content')
     assert markdown_include?('content')
   end
 
   test 'textile selected when editing news saved as textile' do
-    Setting.text_formatting = 'markdown'
+    Setting.text_formatting = markdown_format
     save_news_as('textile')
     visit edit_news_path(News.first)
     assert textile_selected?('pwfmt-select-news_description')
@@ -63,7 +63,7 @@ class NewsDescriptionTest < Pwfmt::Testing::SystemTestCase
 
   test 'markdown selected when editing news saved as markdown' do
     Setting.text_formatting = 'textile'
-    save_news_as('markdown')
+    save_news_as(markdown_format)
     visit edit_news_path(News.first)
     assert markdown_selected?('pwfmt-select-news_description')
   end
@@ -74,18 +74,18 @@ class NewsDescriptionTest < Pwfmt::Testing::SystemTestCase
     visit edit_news_path(News.first)
     select_markdown('pwfmt-select-news_description')
     find_by_id('news_description').set(markdown_text)
-    find('#news-form input[name=commit]').click
+    submit_form('#news-form')
     visit news_path(News.first)
     assert markdown_include?('content')
   end
 
   test 'update format to textile from markdown' do
-    Setting.text_formatting = 'markdown'
-    save_news_as('markdown')
+    Setting.text_formatting = markdown_format
+    save_news_as(markdown_format)
     visit edit_news_path(News.first)
     select_textile('pwfmt-select-news_description')
     find_by_id('news_description').set(textile_text)
-    find('#news-form input[name=commit]').click
+    submit_form('#news-form')
     visit news_path(News.first)
     assert textile_include?('content')
   end

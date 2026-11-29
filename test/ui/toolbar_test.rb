@@ -45,12 +45,17 @@ class ToolbarTest < Pwfmt::Testing::SystemTestCase
     { key: 'link',    before: '', after: '[[]]' },
     { key: 'img',     before: '', after: '![]()' }
   ].freeze
+  COMMON_MARK_DATA = MARKDOWN_DATA.map { |data| data[:key] == 'ins' ? data.merge(after: '<u></u>') : data }.freeze
+
+  def markdown_data
+    markdown_format == 'markdown' ? MARKDOWN_DATA : COMMON_MARK_DATA
+  end
 
   test 'insert support string to textarea by selected format' do
     Setting.text_formatting = 'textile'
     visit new_project_path
     textarea = find_by_id('project_description')
-    [['textile', TEXTILE_DATA], ['markdown', MARKDOWN_DATA]].each do |format, dataset|
+    [['textile', TEXTILE_DATA], [markdown_format, markdown_data]].each do |format, dataset|
       select_format('pwfmt-select-project_description', format)
       dataset.each do |data|
         textarea.set(data[:before])
@@ -82,14 +87,14 @@ class ToolbarTest < Pwfmt::Testing::SystemTestCase
     select_textile('pwfmt-select-project_description')
     find('button.jstb_help').click
     within_window(windows.last) do
-      assert current_url.ends_with?('wiki_syntax_textile.html')
+      assert has_no_text?('**Strong**')
       page.driver.browser.close
     end
 
     select_markdown('pwfmt-select-project_description')
     find('button.jstb_help').click
     within_window(windows.last) do
-      assert current_url.ends_with?('wiki_syntax_markdown.html')
+      assert has_text?('**Strong**')
       page.driver.browser.close
     end
   end

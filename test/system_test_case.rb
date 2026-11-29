@@ -7,23 +7,15 @@ require_relative './value'
 module Pwfmt
   module Testing
     # Base class for this plugin's system test
-    # Use headless chrome as selenium driver
     class SystemTestCase < ApplicationSystemTestCase
       include Pwfmt::Testing::DataHelper
       include Pwfmt::Testing::Macro
       include Pwfmt::Testing::Value
 
-      driven_by :selenium, using: :headless_chrome, screen_size: [1440, 900], options: {
-        desired_capabilities: Selenium::WebDriver::Remote::Capabilities.chrome(
-          'chromeOptions' => {
-            'prefs' => {
-              'download.default_directory' => DOWNLOADS_PATH,
-              'download.prompt_for_download' => false,
-              'plugins.plugins_disabled' => ['Chrome PDF Viewer']
-            }
-          }
-        )
-      }
+      # tests create their own data from default data, which cannot be loaded over fixtures.
+      self.fixture_table_names = []
+
+      driven_by :selenium, using: :headless_chrome, screen_size: [1440, 900]
     end
   end
 end
